@@ -1,0 +1,36 @@
+out vec2 page;
+out vec3 pcam;
+out float variant;
+out float gate;
+const vec2 Q[6]=vec2[](vec2(0,0),vec2(1,0),vec2(1,1),vec2(0,0),vec2(1,1),vec2(0,1));
+void main(){
+ float id=float(gl_InstanceID);
+ int n=gl_VertexID/6;
+ float a=hash(id+123.);
+ float b=hash(id*11.+541.);
+ float d=hash(id*7.25+19.);
+ float e=hash(id*1.4+7.);
+ float st=2.*hash(id*.1352+41.)-1.;
+ vec2 c=(vec2(n%14,n/14)+Q[gl_VertexID%6])/vec2(14.,20.);
+ page=c;
+ float v=fract(a-.28*u-.209*u*u);
+ gate=s(.0,.085,v)*s(1.,.87,v);
+ float z=-.42+v*23.6;
+ float spread=(.38+b*1.79)*(1.26+.39*sin(3.*u+st*5.));
+ float rad=(1.13+.19*cos(2.*z+2.*d))*(spread+.32);
+ float angle=e*TAU+.93*u+.215*z;
+ vec3 cen=vec3(rad*cos(angle),rad*sin(angle),z);
+ vec2 q=(c-.5)*vec2(.715,1.);
+ float phase=d*TAU+3.8*t+st+v;
+ float arc=sin(phase+q.y*3.53+q.x)*2.42;
+ float dx=sin(q.x*arc)/max(abs(arc),.0001)*sign(arc);
+ float dz=(1.-cos(q.x*arc))/max(.0001,abs(arc))*sign(arc);
+ vec3 sheet=vec3(dx,q.y,dz+.077*sin(q.y*5.6+phase));
+ float sz=.291+.653*d;
+ float roll=angle+st+.5*sin(u*4.+e)-.53;
+ mat3 transform=rz(roll)*ry(1.01*sin(t*3.62+d*17.5)+.23)*rx(1.34*sin(t*2.7+e*26.3));
+ vec3 q3=cen+transform*sheet*sz;
+ pcam=q3;
+ variant=e;
+ gl_Position=vec4(2.*q3.xy/ax,.9994*q3.z-.157,q3.z);
+}

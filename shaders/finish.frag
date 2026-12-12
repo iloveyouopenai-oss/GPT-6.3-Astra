@@ -1,0 +1,32 @@
+in vec2 tex;
+out vec4 dst;
+uniform sampler2D raw,glow;
+uniform float salt;
+void main(){
+ vec2 uv=vec2(tex.x,1.-tex.y);
+ vec2 p=(uv-.5)*ax;
+ float r=dot(p,p);
+ float intro=scene==0?1.:0.;
+ float alpha=scene==9?s(.53,1.,u):0.;
+ float flash=scene==1?gauss((u-.777)/.051):0.;
+ vec2 ca=vec2(.0006+.0033*alpha+.001*flash)*r*(uv-.5);
+ vec3 a=vec3(texture(raw,uv+ca).r,texture(raw,uv).g,texture(raw,uv-ca).b);
+ vec3 l1=textureLod(glow,uv,1.).rgb;
+ vec3 l2=textureLod(glow,uv,2.7).rgb;
+ vec3 l3=textureLod(glow,uv,4.4).rgb;
+ vec3 l4=textureLod(glow,uv,6.2).rgb;
+ vec3 l5=textureLod(glow,uv,7.9).rgb;
+ vec3 b=.25*l1+.19*l2+.24*l3+.25*l4+.18*l5;
+ vec3 rgb=max(a,vec3(0.));
+ rgb+=sqrt(b)*(.24+.035*ba+.19*alpha)*vec3(1.,.896,.752);
+ rgb+=s(.80,1.,alpha)*ivory*1.15;
+ rgb*=1.-.28*r;
+ vec3 top=max(rgb-.77,vec3(0.));
+ rgb=min(rgb,vec3(.77))+.239*(1.-exp(-top*4.45));
+ rgb=mix(vec3(lum(rgb)),rgb,1.048);
+ rgb+=.019*ice*pow(max(0.,1.-lum(rgb)),4.);
+ vec2 id=floor(gl_FragCoord.xy)+vec2(mod(floor(t*50.),517.)*13.,salt);
+ float n=hash2(id)*.66+hash2(id-3051.)*.34-.5;
+ rgb+=(.019+.044*pow(sat(lum(rgb)),.68))*n;
+ dst=vec4(rgb,1.);
+}
